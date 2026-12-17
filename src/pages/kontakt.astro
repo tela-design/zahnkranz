@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Map from '../components/Map.astro';
+import OpeningHours from '../components/OpeningHours.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+<Base
+  title="Kontakt & Öffnungszeiten | Zahnkranz Velowerkstatt"
+  description="Zahnkranz Velowerkstatt, Werkstattgasse 7, 8400 Winterthur. Mo bis Fr 8 bis 18.30 Uhr, Sa 9 bis 16 Uhr. Termin anfragen oder anrufen."
+  breadcrumbs={[{ label: 'Kontakt', href: '/kontakt' }]}
+>
+  <section class="container-page pb-16 pt-8">
+    <h1 class="text-[clamp(2rem,1.2rem+4.2vw,4rem)]">Kontakt und Termin</h1>
+    <p class="mt-4 max-w-[40rem] text-lg text-muted">Fragen Sie online an, rufen Sie an oder kommen Sie vorbei. {site.responseTime}.</p>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[3fr_2fr]">
+      <div class="sheet border-l-4 border-l-fg p-6 md:p-10">
+        <p class="label mb-6 flex justify-between border-b border-border pb-3 text-muted">
+          <span>Auftragsschein</span><span>Nr. wird vergeben</span>
+        </p>
+        <ContactForm />
+      </div>
+      <div class="space-y-8">
+        <address class="space-y-3 not-italic">
+          <a href={`tel:${site.phoneHref}`} class="flex items-center gap-3 text-2xl font-extrabold [font-stretch:110%] hover:text-accent"><Icon name="phone" />{site.phone}</a>
+          <a href={`mailto:${site.email}`} class="flex items-center gap-3 break-all hover:text-accent"><Icon name="mail" class="shrink-0" />{site.email}</a>
+          <p class="flex gap-3"><Icon name="pin" class="mt-1 shrink-0" /><span>{site.legalName}<br />{site.address.street}<br />{site.address.zip} {site.address.city}</span></p>
+        </address>
+        <div>
+          <h2 class="mb-3 text-lg">Öffnungszeiten</h2>
+          <OpeningHours />
+          <p class="mt-3 text-muted">Kleine Reparaturen ohne Termin: am besten vor 10:00 Uhr vorbeikommen.</p>
+        </div>
+        <div>
+          <h2 class="mb-3 text-lg">Anfahrt</h2>
+          <p class="mb-4 text-muted">5 Minuten zu Fuss vom Bahnhof Winterthur. Velo-Parkplätze direkt vor der Werkstatt.</p>
+          <Map />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

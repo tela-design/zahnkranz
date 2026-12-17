@@ -1,0 +1,23 @@
+---
+// Skeleton only: AGB depend entirely on the client's business. Have them written or checked by a lawyer.
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base title="Allgemeine Geschäftsbedingungen" description={`Allgemeine Geschäftsbedingungen der ${site.legalName}: Auftrag, Preise, Zahlung, Termine, Haftung und Garantie für Reparaturen und Service.`} breadcrumbs={[{ label: 'AGB', href: '/agb' }]}>
+  <section class="section container-page prose-page">
+    <h1 class="mb-8 text-[clamp(1.75rem,1.1rem+3vw,3rem)]">Allgemeine Geschäfts&shy;bedingungen</h1>
+    <h2>1. Geltungsbereich</h2>
+    <p>Diese AGB gelten für alle Leistungen von {site.legalName} gegenüber ihren Kundinnen und Kunden.</p>
+    <h2>2. Angebot und Vertragsabschluss</h2>
+    <p>Ein Auftrag kommt zustande, wenn wir Ihr Velo annehmen oder Ihre Online-Anfrage bestätigen. Für Arbeiten über den vereinbarten Umfang holen wir vorher Ihre Zustimmung ein (SMS oder Telefon).</p>
+    <h2>3. Preise und Zahlung</h2>
+    <p>Es gelten die Preise auf dieser Website zum Zeitpunkt des Auftrags, inkl. MwSt. Ersatzteile werden separat verrechnet. Bezahlung bei Abholung mit TWINT, Karte oder bar, oder innert 10 Tagen per Rechnung.</p>
+    <h2>4. Termine, Absagen und Stornierung</h2>
+    <p>Termine können bis 24 Stunden vorher kostenlos verschoben oder abgesagt werden. Holen Sie ein fertiges Velo nicht innert 30 Tagen ab, verrechnen wir CHF 5 Lagergebühr pro Tag.</p>
+    <h2>5. Haftung</h2>
+    <p>Wir haften für Schäden, die wir bei der Arbeit an Ihrem Velo verursachen. Auf unsere Arbeit geben wir 3 Monate Garantie, auf Ersatzteile gilt die Garantie des Herstellers.</p>
+    <h2>6. Anwendbares Recht und Gerichtsstand</h2>
+    <p>Es gilt Schweizer Recht. Gerichtsstand ist {site.address.city}.</p>
+    <p>Stand: November 2026</p>
+  </section>
+</Base>

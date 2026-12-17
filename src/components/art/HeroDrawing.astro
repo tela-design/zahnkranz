@@ -1,0 +1,122 @@
+---
+// Exploded rear drivetrain, service-manual style. The numbered parts match the
+// parts table (HeroParts) underneath; hovering a row there highlights the part here.
+import { sprocketPath, ringSegment, ring, chainLinks, polar } from '../../lib/geometry';
+
+const cassette = [
+  { cx: 283, cy: 282, t: 28, ro: 58, rr: 52 },
+  { cx: 337, cy: 238, t: 21, ro: 45, rr: 40 },
+  { cx: 386, cy: 198, t: 15, ro: 33, rr: 28.5 },
+  { cx: 429, cy: 163, t: 11, ro: 25, rr: 21 },
+];
+const hub = { cx: 186, cy: 362, r: 62 };
+const pulleyA = { cx: 360, cy: 372 };
+const pulleyB = { cx: 402, cy: 428 };
+const chain = chainLinks(250, 488, 452, 470, 14);
+// Tyre section with tread blocks
+const tyre = { cx: 330, cy: 430, rIn: 252, rOut: 280, a0: 198, a1: 252 };
+const tread = Array.from({ length: 9 }, (_, i) => {
+  const a = tyre.a0 + 3 + i * ((tyre.a1 - tyre.a0 - 6) / 8);
+  return [polar(tyre.cx, tyre.cy, tyre.rOut - 1, a), polar(tyre.cx, tyre.cy, tyre.rOut - 9, a)];
+});
+// Callout bubbles: [number, bubble x, y, leader end x, y]
+const callouts = [
+  [1, 520, 470, 418, 440],
+  [2, 54, 150, 112, 262],
+  [3, 150, 494, 180, 423],
+  [4, 568, 150, 512, 104],
+] as const;
+---
+<svg viewBox="0 0 600 520" class="hero-drawing h-auto w-full text-fg" aria-hidden="true" focusable="false">
+  <!-- explosion axis (dash-dot centre line) -->
+  <line x1="40" y1="480" x2="584" y2="36" class="stroke-line" stroke-width="1" stroke-dasharray="14 3 2 3" vector-effect="non-scaling-stroke" />
+
+  <!-- ② tyre section -->
+  <g class="part part-a" data-part="2">
+    <path d={ringSegment(tyre.cx, tyre.cy, tyre.rIn, tyre.rOut, tyre.a0, tyre.a1)} class="fill-surface" stroke="currentColor" stroke-width="1.75" />
+    <path d={ringSegment(tyre.cx, tyre.cy, tyre.rIn + 7, tyre.rIn + 12, tyre.a0 + 2, tyre.a1 - 2)} fill="none" stroke="currentColor" stroke-width="1" />
+    {tread.map(([a, b]) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="currentColor" stroke-width="1" />)}
+  </g>
+
+  <!-- ③ hub motor -->
+  <g class="part part-a" data-part="3">
+    <path d={`M${hub.cx - 40} ${hub.cy + 46} C ${hub.cx - 70} ${hub.cy + 80}, ${hub.cx - 120} ${hub.cy + 60}, ${hub.cx - 140} ${hub.cy + 96}`} fill="none" stroke="currentColor" stroke-width="1.75" />
+    <rect x={hub.cx - 156} y={hub.cy + 92} width="22" height="12" rx="2" transform={`rotate(-30 ${hub.cx - 145} ${hub.cy + 98})`} class="fill-surface" stroke="currentColor" stroke-width="1.5" />
+    <circle cx={hub.cx} cy={hub.cy} r={hub.r} class="fill-surface" stroke="currentColor" stroke-width="1.75" />
+    <circle cx={hub.cx} cy={hub.cy} r={hub.r - 9} fill="none" stroke="currentColor" stroke-width="1" />
+    {ring(hub.cx, hub.cy, 44, 8, 22.5).map(([x, y]) => <circle cx={x} cy={y} r="3" fill="none" stroke="currentColor" stroke-width="1" />)}
+    <circle cx={hub.cx} cy={hub.cy} r="18" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <circle cx={hub.cx} cy={hub.cy} r="6" fill="none" stroke="currentColor" stroke-width="1" />
+  </g>
+
+  <!-- cassette (not numbered: it belongs to every service) -->
+  <g class="part part-b">
+    {cassette.map((s) => (
+      <g>
+        <path d={sprocketPath(s.cx, s.cy, s.t, s.ro, s.rr, 4)} class="fill-surface" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+        <circle cx={s.cx} cy={s.cy} r={s.rr * 0.62} fill="none" stroke="currentColor" stroke-width="1" />
+        {s.t > 15 && ring(s.cx, s.cy, s.rr * 0.8, 4, 45).map(([x, y]) => <circle cx={x} cy={y} r="2.2" fill="none" stroke="currentColor" stroke-width="1" />)}
+        <circle cx={s.cx} cy={s.cy} r="7" fill="none" stroke="currentColor" stroke-width="1" />
+      </g>
+    ))}
+  </g>
+
+  <!-- ① derailleur cage, pulleys and chain -->
+  <g class="part part-b" data-part="1">
+    <path
+      d={`M${pulleyA.cx - 15} ${pulleyA.cy - 20} L${pulleyA.cx + 20} ${pulleyA.cy - 22} L${pulleyB.cx + 26} ${pulleyB.cy + 4} L${pulleyB.cx + 4} ${pulleyB.cy + 30} L${pulleyB.cx - 24} ${pulleyB.cy + 10} Z`}
+      class="fill-surface" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"
+    />
+    {[pulleyA, pulleyB].map((p) => (
+      <g>
+        <path d={sprocketPath(p.cx, p.cy, 11, 17, 14)} class="fill-surface" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+        <circle cx={p.cx} cy={p.cy} r="5" fill="none" stroke="currentColor" stroke-width="1" />
+      </g>
+    ))}
+    <g transform={`rotate(${chain.angle} ${chain.pins[0][0]} ${chain.pins[0][1]})`}>
+      {chain.pins.slice(0, -1).map((_, i) => (
+        <rect x={chain.pins[0][0] + i * 14 - 2} y={chain.pins[0][1] - 5} width="18" height="10" rx="5" class="fill-surface" stroke="currentColor" stroke-width="1.25" />
+      ))}
+      {chain.pins.map((_, i) => <circle cx={chain.pins[0][0] + i * 14 + (i === 0 ? 0 : 0)} cy={chain.pins[0][1]} r="2" fill="currentColor" />)}
+    </g>
+  </g>
+
+  <!-- ④ thru-axle with lever -->
+  <g class="part part-b" data-part="4">
+    <line x1="456" y1="141" x2="540" y2="73" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
+    <line x1="456" y1="141" x2="540" y2="73" class="stroke-surface" stroke-width="6" stroke-linecap="round" />
+    <path d="M536 78 L548 64 C 552 48, 546 34, 532 28 L524 34 C 534 42, 538 52, 534 62 Z" class="fill-surface" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    {[0, 1, 2, 3, 4].map((i) => {
+      const [x, y] = [466 + i * 8, 133 - i * 6.5];
+      return <line x1={x - 3} y1={y - 4} x2={x + 3} y2={y + 4} stroke="currentColor" stroke-width="0.75" />;
+    })}
+  </g>
+
+  <!-- callout bubbles with leader lines -->
+  {callouts.map(([n, bx, by, lx, ly]) => (
+    <g class="callout" data-callout={n}>
+      <line x1={bx} y1={by} x2={lx} y2={ly} stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
+      <circle cx={lx} cy={ly} r="2.5" fill="currentColor" />
+      <circle cx={bx} cy={by} r="14" class="fill-surface" stroke="currentColor" stroke-width="1.5" />
+      <text x={bx} y={by + 5} text-anchor="middle" class="callout-num">{n}</text>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .callout-num { font: 700 15px/1 var(--font-sans); font-stretch: 75%; fill: currentColor; }
+  .part :global(*) { transition: stroke var(--duration-fast) var(--ease-out), fill var(--duration-fast) var(--ease-out); }
+
+  /* One part assembles into its exploded position on load */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-motion~='reveal']) .part-a { animation: explode-a 700ms var(--ease-out) both; }
+    :global(html[data-motion~='reveal']) .part-b { animation: explode-b 700ms var(--ease-out) both; }
+    :global(html[data-motion~='reveal']) .part:nth-of-type(2) { animation-delay: 40ms; }
+    :global(html[data-motion~='reveal']) .part:nth-of-type(3) { animation-delay: 80ms; }
+    :global(html[data-motion~='reveal']) .part:nth-of-type(4) { animation-delay: 120ms; }
+    :global(html[data-motion~='reveal']) .callout { animation: fade 400ms 500ms var(--ease-out) both; }
+  }
+  @keyframes explode-a { from { translate: 12px -10px; } }
+  @keyframes explode-b { from { translate: -12px 10px; } }
+  @keyframes fade { from { opacity: 0; } }
+</style>

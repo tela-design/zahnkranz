@@ -1,0 +1,16 @@
+/* Cross-page transitions (View Transitions API). Linked only when site.motion.pageTransitions is on.
+   Directional: forward slides in from the right, back (browser back button) from the left.
+   Small distances: the page should glide, not fly. Browsers without support just navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  ::view-transition-old(root) { animation: 160ms var(--ease-out) both vt-out-left; }
+  ::view-transition-new(root) { animation: 260ms var(--ease-out) both vt-in-right; }
+
+  html:active-view-transition-type(back)::view-transition-old(root) { animation-name: vt-out-right; }
+  html:active-view-transition-type(back)::view-transition-new(root) { animation-name: vt-in-left; }
+}
+@keyframes vt-out-left { to { opacity: 0; translate: -1.5rem 0; } }
+@keyframes vt-out-right { to { opacity: 0; translate: 1.5rem 0; } }
+@keyframes vt-in-right { from { opacity: 0; translate: 1.5rem 0; } }
+@keyframes vt-in-left { from { opacity: 0; translate: -1.5rem 0; } }

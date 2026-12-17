@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import ServiceArt from '../../components/art/ServiceArt.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { services } from '../../data/content';
+import { service as serviceSchema, faqPage } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return services.map((s, i) => ({ params: { slug: s.slug }, props: { s, i } }));
+}
+const { s, i } = Astro.props;
+const path = `/leistungen/${s.slug}`;
+const others = services.filter((o) => o.slug !== s.slug);
+const ctaLabel = s.slug.startsWith('abholservice') ? 'Abholung anfragen' : s.slug.startsWith('bikefitting') ? 'Bikefitting buchen' : site.cta.label;
+---
+<Base
+  title={s.metaTitle}
+  description={s.metaDescription}
+  breadcrumbs={[{ label: 'Leistungen', href: '/leistungen' }, { label: s.title, href: path }]}
+  schema={[serviceSchema(s.title, s.metaDescription, path), faqPage(s.faqs)]}
+>
+  <section class="container-page grid items-center gap-10 pb-12 pt-8 lg:grid-cols-2 lg:gap-14">
+    <div>
+      <h1 class="text-[clamp(2rem,1.2rem+4.2vw,4rem)]">{s.h1}</h1>
+      <p class="mt-6 max-w-[36rem] text-lg text-muted">{s.intro}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/kontakt" class="btn btn-primary">{ctaLabel}</a>
+        <a href={`tel:${site.phoneHref}`} class="btn btn-secondary"><Icon name="phone" size={18} />{site.phone}</a>
+      </div>
+    </div>
+    <figure class="sheet p-4 sm:p-6">
+      <figcaption class="label flex justify-between border-b border-border pb-3 text-muted">
+        <span>Blatt 0{i + 2}: {s.title}</span><span class="hidden sm:inline">Massstab 1:2</span>
+      </figcaption>
+      <ServiceArt motif={s.motif} class="mt-4" />
+    </figure>
+  </section>
+
+  <section class="container-page pb-12" aria-labelledby="preise-title">
+    <div class="sheet grid gap-8 p-6 md:grid-cols-[1fr_2fr] md:p-10">
+      <h2 id="preise-title" class="text-[clamp(1.5rem,1.1rem+1.8vw,2.25rem)]">Preise</h2>
+      <ul class="space-y-5">
+        {s.prices.map((p) => (
+          <li>
+            <div class="leader-row">
+              <span class="font-semibold">{p.label}</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="price">{p.price}</span>
+            </div>
+            {p.note && <p class="mt-1 text-muted">{p.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <article class="container-page grid gap-8 pb-4 md:grid-cols-[1fr_2fr]">
+    <h2 class="text-[clamp(1.5rem,1.1rem+1.8vw,2.25rem)]">Was wir machen</h2>
+    <div class="prose-page text-lg">
+      {s.body.map((p) => <p>{p}</p>)}
+    </div>
+  </article>
+
+  <Faq items={s.faqs} />
+
+  <nav aria-labelledby="more-title" class="container-page pb-8">
+    <h2 id="more-title" class="mb-6 text-[clamp(1.5rem,1.1rem+1.8vw,2.25rem)]">Weitere Leistungen</h2>
+    <ul class="grid gap-4 sm:grid-cols-3">
+      {others.map((o) => (
+        <li>
+          <a href={`/leistungen/${o.slug}`} class="sheet pressable block h-full p-5 hover:border-fg">
+            <span class="block font-semibold">{o.title} in Winterthur</span>
+            <span class="price mt-2 block">{o.prices[0].price}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <CtaBanner title="Velo kaputt? Wir sind für Sie da." />
+</Base>

@@ -1,0 +1,13 @@
+---
+// Thank-you page after inquiries. noindex; track it as the conversion goal in analytics.
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base title="Vielen Dank für Ihre Nachricht" description="Ihre Nachricht ist bei uns angekommen." noindex>
+  <section class="section container-page max-w-2xl">
+    <h1 class="text-4xl">Danke. Wir melden uns, bevor die Kette kalt ist.</h1>
+    <p class="mt-4 text-lg">Ihre Nachricht ist bei uns angekommen. {site.responseTime}.</p>
+    <p class="mt-2 text-muted">Dringend? Rufen Sie uns an: <a href={`tel:${site.phoneHref}`} class="font-semibold text-fg underline">{site.phone}</a></p>
+    <a href="/" class="btn btn-secondary mt-8">Zur Startseite</a>
+  </section>
+</Base>

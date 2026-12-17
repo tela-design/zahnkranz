@@ -1,0 +1,23 @@
+---
+// Template, not legal advice. Have the client check every entry.
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base title="Impressum" description={`Impressum der ${site.legalName}, ${site.address.street}, ${site.address.zip} ${site.address.city}: Kontakt, Handelsregister, Haftung und Urheberrechte.`} breadcrumbs={[{ label: 'Impressum', href: '/impressum' }]}>
+  <section class="section container-page prose-page">
+    <h1 class="mb-8 text-[clamp(1.75rem,1.1rem+3vw,3rem)]">Impressum</h1>
+    <h2>Kontaktadresse</h2>
+    <p>{site.legalName}<br />{site.address.street}<br />{site.address.zip} {site.address.city}<br />Schweiz</p>
+    <p>Telefon: <a href={`tel:${site.phoneHref}`}>{site.phone}</a><br />E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <h2>Vertretungsberechtigte Person(en)</h2>
+    <p>Mira Steiner, Geschäftsführerin</p>
+    <h2>Handelsregistereintrag</h2>
+    <p>Eingetragener Firmenname: {site.legalName}<br />Handelsregisteramt: Kanton Zürich<br />Unternehmens-Nr. (UID): CHE-000.000.000 (Demo)</p>
+    <h2>Mehrwert&shy;steuer&shy;nummer</h2>
+    <p>CHE-000.000.000 MWST (Demo)</p>
+    <h2>Haftungsausschluss</h2>
+    <p>Wir prüfen die Inhalte dieser Website sorgfältig, übernehmen aber keine Gewähr für Richtigkeit, Vollständigkeit und Aktualität. Für Inhalte verlinkter Websites sind ausschliesslich deren Betreiber verantwortlich.</p>
+    <h2>Urheberrechte</h2>
+    <p>Texte, Bilder und Grafiken auf dieser Website gehören {site.legalName} oder den genannten Rechteinhabern. Eine Verwendung bedarf der vorherigen schriftlichen Zustimmung.</p>
+  </section>
+</Base>

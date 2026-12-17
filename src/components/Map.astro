@@ -1,0 +1,37 @@
+---
+// Click-to-load Google Map: no Google request (and no cookies) until the
+// visitor clicks. Directions link always works without loading anything.
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+
+const q = encodeURIComponent(`${site.address.street}, ${site.address.zip} ${site.address.city}`);
+const embed = `https://www.google.com/maps?q=${q}&output=embed`;
+const directions = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+---
+<div class="overflow-hidden rounded-md border border-border">
+  <div class="grid aspect-[4/3] place-items-center bg-surface p-6 text-center sm:aspect-video" data-map data-src={embed}>
+    <div>
+      <p class="mb-1 font-semibold">{site.address.street}, {site.address.zip} {site.address.city}</p>
+      <p class="mb-4 text-sm text-muted">Beim Laden der Karte werden Daten an Google übertragen.</p>
+      <button type="button" class="btn btn-secondary" data-map-load>Karte laden</button>
+    </div>
+  </div>
+  <a href={directions} rel="noopener" class="flex items-center gap-2 border-t border-border p-4 font-medium hover:text-accent">
+    <Icon name="pin" />Route planen
+  </a>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((box) => {
+    box.querySelector('[data-map-load]')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = box.dataset.src!;
+      iframe.title = 'Karte mit Standort';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      iframe.className = 'h-full w-full border-0';
+      box.replaceChildren(iframe);
+      box.classList.remove('p-6');
+    });
+  });
+</script>

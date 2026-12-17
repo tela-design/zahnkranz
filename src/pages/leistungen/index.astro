@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import ServiceArt from '../../components/art/ServiceArt.astro';
+import { services } from '../../data/content';
+---
+<Base
+  title="Velo-Service & Reparatur in Winterthur | Zahnkranz"
+  description="Velo-Service, E-Bike-Service, Bikefitting und Abholservice in Winterthur. Alle Leistungen mit klaren Preisen. Jetzt Termin anfragen."
+  breadcrumbs={[{ label: 'Leistungen', href: '/leistungen' }]}
+>
+  <section class="container-page pb-16 pt-8">
+    <h1 class="max-w-4xl text-[clamp(2rem,1.2rem+4.2vw,4rem)]">Velo-Service und Reparatur in Winterthur</h1>
+    <p class="mt-6 max-w-[40rem] text-lg text-muted">Vom Platten bis zum E-Bike-Update: Hier finden Sie alles, was wir für Ihr Velo tun, mit Preisen, bevor wir anfangen.</p>
+    <ul class="mt-12 grid gap-6 md:grid-cols-2">
+      {services.map((s) => (
+        <li>
+          <a href={`/leistungen/${s.slug}`} class="sheet pressable flex h-full flex-col p-6 hover:border-fg">
+            <ServiceArt motif={s.motif} class="mb-6" />
+            <h2 class="text-2xl">{s.title}</h2>
+            <p class="mt-2 flex-1 text-muted">{s.summary}</p>
+            <p class="mt-5 flex items-center justify-between gap-4 border-t border-border pt-4">
+              <span class="price">{s.prices[0].price}</span>
+              <span class="link">Details und Preise<span class="sr-only"> zu {s.title}</span></span>
+            </p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <CtaBanner />
+</Base>

@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import ServiceArt from '../../components/art/ServiceArt.astro';
+
+const cases = await getCollection('caseStudies');
+---
+<Base
+  title="Projekte: Velo-Umbauten & Restaurationen | Zahnkranz"
+  description="Projekte aus unserer Velowerkstatt in Winterthur: Restaurationen, Umbauten und Velos nach Mass, mit Ausgangslage, Arbeit und Ergebnis."
+  breadcrumbs={[{ label: 'Projekte', href: '/referenzen' }]}
+>
+  <section class="container-page pb-16 pt-8">
+    <h1 class="max-w-4xl text-[clamp(2rem,1.2rem+4.2vw,4rem)]">Projekte aus der Velowerkstatt</h1>
+    <p class="mt-6 max-w-[40rem] text-lg text-muted">Nicht jeder Auftrag ist ein Platten. Drei Velos, an denen wir gerne gearbeitet haben.</p>
+    <ul class="mt-12 grid gap-6 lg:grid-cols-3">
+      {cases.map((c, i) => (
+        <li>
+          <a href={`/referenzen/${c.id}`} class="sheet pressable flex h-full flex-col p-6 hover:border-fg">
+            <p class="label border-b border-border pb-3 text-muted">Auftrag 0{i + 1} · {c.data.client}</p>
+            {c.data.motif && <ServiceArt motif={c.data.motif} class="mt-4" />}
+            <h2 class="mt-4 text-2xl">{c.data.title}</h2>
+            <p class="mt-3 flex-1 text-muted">{c.data.summary}</p>
+            {c.data.result && <p class="mt-6 border-t border-border pt-4 font-semibold">{c.data.result}</p>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <CtaBanner title="Ein eigenes Projekt im Kopf?" text="Restauration, Umbau oder ein Velo nach Mass: Erzählen Sie uns davon." />
+</Base>

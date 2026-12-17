@@ -1,0 +1,14 @@
+---
+// Logo mark: 12-tooth sprocket with a Z cut into the hub.
+import { sprocketPath } from '../../lib/geometry';
+
+interface Props { size?: number; class?: string; missingTooth?: boolean }
+const { size = 28, class: className, missingTooth = false } = Astro.props;
+const d = sprocketPath(50, 50, 12, 46, 38, missingTooth ? 0 : 15);
+---
+<svg viewBox="0 0 100 100" width={size} height={size} class={className} aria-hidden="true" focusable="false">
+  <path d={d} fill="currentColor" />
+  {missingTooth && <rect x="84" y="40" width="16" height="20" class="fill-bg" />}
+  <circle cx="50" cy="50" r="24" class="fill-surface" />
+  <path d="M39 38 H61 L41 62 H62" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" stroke-linecap="square" />
+</svg>

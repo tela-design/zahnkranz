@@ -1,0 +1,119 @@
+---
+// Posts to a hosted form service (site.form.endpoint).
+// Spam protection: honeypot field + minimum fill time + the provider's own filter.
+// On success → /danke (conversion page, noindex). On failure → error toast.
+import { site } from '../data/site';
+---
+<form action={site.form.endpoint} method="POST" class="grid gap-5" data-contact-form novalidate>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="field">
+      <label for="name">Name *</label>
+      <input id="name" aria-describedby="err-name" name="name" type="text" autocomplete="name" required maxlength="100" />
+      <p class="field-error" id="err-name" data-error-for="name" aria-live="polite"></p>
+    </div>
+    <div class="field">
+      <label for="phone">Telefon</label>
+      <input id="phone" aria-describedby="err-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9 +()\-]{6,30}" />
+      <p class="field-error" id="err-phone" data-error-for="phone" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="field">
+    <label for="email">E-Mail *</label>
+    <input id="email" aria-describedby="err-email" name="email" type="email" autocomplete="email" required maxlength="150" />
+    <p class="field-error" id="err-email" data-error-for="email" aria-live="polite"></p>
+  </div>
+  <div class="field">
+    <label for="bike">Was für ein Velo? *</label>
+    <select id="bike" aria-describedby="err-bike" name="bike" required>
+      <option value="">Bitte wählen</option>
+      <option>Alltagsvelo / Citybike</option>
+      <option>E-Bike</option>
+      <option>Rennvelo / Gravel</option>
+      <option>Mountainbike</option>
+      <option>Cargo-Bike</option>
+      <option>Kindervelo</option>
+    </select>
+    <p class="field-error" id="err-bike" data-error-for="bike" aria-live="polite"></p>
+  </div>
+  <div class="field">
+    <label for="message">Was ist kaputt oder was brauchen Sie? *</label>
+    <textarea id="message" aria-describedby="err-message" name="message" rows="4" required minlength="10" maxlength="4000"
+      placeholder="z. B. Hinterrad platt, Schaltung springt im 3. Gang"></textarea>
+    <p class="field-error" id="err-message" data-error-for="message" aria-live="polite"></p>
+  </div>
+  <label class="flex items-start gap-3">
+    <input type="checkbox" name="pickup" value="ja" class="mt-1 h-5 w-5 accent-accent" />
+    <span>Bitte abholen und zurückbringen <span class="text-muted">(Winterthur CHF 25)</span></span>
+  </label>
+
+  <!-- Honeypot: invisible to people, bots fill it in -->
+  <div class="hidden" aria-hidden="true">
+    <label for="_gotcha">Nicht ausfüllen</label>
+    <input id="_gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <p class="text-sm text-muted">
+    Mit dem Absenden akzeptieren Sie unsere <a href="/datenschutz" class="underline">Datenschutzerklärung</a>.
+    {site.responseTime}.
+  </p>
+  <button type="submit" class="btn btn-primary justify-self-start">Termin anfragen</button>
+</form>
+
+<script>
+  import { toast } from '../scripts/toast';
+
+  const MESSAGES: Record<string, string> = {
+    valueMissing: 'Bitte füllen Sie dieses Feld aus.',
+    typeMismatch: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+    patternMismatch: 'Bitte geben Sie eine gültige Telefonnummer ein.',
+    tooShort: 'Bitte schreiben Sie etwas mehr (mindestens 10 Zeichen).',
+    tooLong: 'Dieser Text ist zu lang.',
+  };
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const startedAt = Date.now();
+
+  function validate(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
+    const out = form!.querySelector(`[data-error-for="${field.name}"]`);
+    const key = Object.keys(MESSAGES).find((k) => field.validity[k as keyof ValidityState]);
+    const msg = key ? MESSAGES[key] : '';
+    if (out) out.textContent = msg;
+    field.setAttribute('aria-invalid', String(!!msg));
+    return !msg;
+  }
+
+  if (form) {
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input:not([name="_gotcha"]):not([type="checkbox"]), textarea, select')];
+    fields.forEach((f) => f.addEventListener('blur', () => validate(f)));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const invalid = fields.filter((f) => !validate(f));
+      if (invalid.length) {
+        invalid.forEach((f) => {
+          f.classList.remove('shake');
+          void f.offsetWidth; // restart the animation on repeated submits
+          f.classList.add('shake');
+        });
+        return invalid[0].focus();
+      }
+
+      const data = new FormData(form);
+      // Bots: honeypot filled or submitted faster than a human could type.
+      if (data.get('_gotcha') || Date.now() - startedAt < 3000) return location.assign('/danke');
+
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      button.disabled = true;
+      button.textContent = 'Wird gesendet …';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        location.assign('/danke');
+      } catch {
+        toast('Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder rufen Sie uns an.', 'error');
+        button.disabled = false;
+        button.textContent = 'Termin anfragen';
+      }
+    });
+  }
+</script>

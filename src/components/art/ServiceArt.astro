@@ -1,0 +1,123 @@
+---
+// One technical drawing per service. Exactly one part in orange: the part that service touches.
+import { sprocketPath, ring, polar } from '../../lib/geometry';
+
+interface Props { motif: string; class?: string }
+const { motif, class: className } = Astro.props;
+
+// service: chain over a 28T sprocket
+const sp = { cx: 130, cy: 118, ro: 72, rr: 65 };
+const pitchR = 68;
+const links = Array.from({ length: 16 }, (_, i) => {
+  const a = 180 + (i * 180) / 15;
+  const [x, y] = polar(sp.cx, sp.cy, pitchR, a);
+  return { x, y, rot: a + 90 };
+});
+
+// ebike
+const motor = { cx: 112, cy: 112 };
+const hex = Array.from({ length: 6 }, (_, i) => polar(motor.cx, motor.cy, 74, 30 + i * 60));
+
+// fitting frame points
+const bb = [146, 168], seatTop = [124, 74], head = [222, 84], headLow = [230, 116], rear = [66, 164], front = [262, 164];
+---
+<svg viewBox="0 0 320 220" class:list={['h-auto w-full text-fg', className]} aria-hidden="true" focusable="false">
+  {motif === 'service' && (
+    <g stroke-linejoin="round">
+      <line x1="10" y1="118" x2="310" y2="118" class="stroke-line" stroke-width="1" stroke-dasharray="14 3 2 3" />
+      <path d={sprocketPath(sp.cx, sp.cy, 28, sp.ro, sp.rr, 3)} class="fill-surface" stroke="currentColor" stroke-width="1.75" />
+      <circle cx={sp.cx} cy={sp.cy} r="40" fill="none" stroke="currentColor" stroke-width="1" />
+      {ring(sp.cx, sp.cy, 52, 5, -90).map(([x, y]) => <circle cx={x} cy={y} r="3" fill="none" stroke="currentColor" stroke-width="1" />)}
+      <circle cx={sp.cx} cy={sp.cy} r="10" fill="none" stroke="currentColor" stroke-width="1.25" />
+      <g class="hl">
+        {links.map((l) => <rect x={l.x - 9} y={l.y - 5} width="18" height="10" rx="5" transform={`rotate(${l.rot} ${l.x} ${l.y})`} class="fill-surface" stroke-width="1.5" />)}      </g>
+      <g transform="rotate(-28 230 168)">
+        <rect x="130" y="160" width="140" height="16" rx="8" class="fill-surface" stroke="currentColor" stroke-width="1.75" />
+        <circle cx="284" cy="168" r="22" class="fill-surface" stroke="currentColor" stroke-width="1.75" />
+        <rect x="288" y="160" width="20" height="16" class="fill-surface" />
+        <path d="M288 160 L306 160 M288 176 L306 176 M288 160 L288 176" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="144" cy="168" r="3.5" fill="none" stroke="currentColor" stroke-width="1" />
+      </g>
+    </g>
+  )}
+
+  {motif === 'ebike' && (
+    <g stroke-linejoin="round">
+      <path d={`M${hex.map((p) => p.join(' ')).join(' L')} Z`} class="hl fill-surface" stroke-width="2" />
+      {hex.map(([x, y]) => {
+        const [bx, by] = polar(motor.cx, motor.cy, 62, Math.atan2(y - motor.cy, x - motor.cx) * 180 / Math.PI);
+        return <circle cx={bx} cy={by} r="3" fill="none" stroke="currentColor" stroke-width="1" />;
+      })}
+      <path d={sprocketPath(motor.cx, motor.cy, 38, 50, 46, 2)} class="fill-surface" stroke="currentColor" stroke-width="1.5" />
+      <circle cx={motor.cx} cy={motor.cy} r="30" fill="none" stroke="currentColor" stroke-width="1" />
+      {ring(motor.cx, motor.cy, 38, 4, 45).map(([x, y]) => <circle cx={x} cy={y} r="3" fill="none" stroke="currentColor" stroke-width="1" />)}
+      <circle cx={motor.cx} cy={motor.cy} r="9" fill="none" stroke="currentColor" stroke-width="1.25" />
+      <path d="M176 150 C 210 170, 236 150, 240 96" fill="none" stroke="currentColor" stroke-width="1.75" />
+      <rect x="233" y="84" width="14" height="10" rx="2" class="fill-surface" stroke="currentColor" stroke-width="1.25" />
+      <rect x="196" y="40" width="112" height="44" rx="8" class="fill-surface" stroke="currentColor" stroke-width="1.75" />
+      {[1, 2, 3, 4].map((i) => <line x1={196 + i * 22.4} y1="47" x2={196 + i * 22.4} y2="77" stroke="currentColor" stroke-width="1" />)}
+      <rect x="306" y="54" width="6" height="16" rx="1.5" class="fill-surface" stroke="currentColor" stroke-width="1.25" />
+      <path d="M252 118 L300 118 M252 112 L252 124 M300 112 L300 124" fill="none" class="stroke-line" stroke-width="1" />
+    </g>
+  )}
+
+  {motif === 'fitting' && (
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <marker id="arrow-fit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 1 L10 5 L0 9 Z" fill="var(--color-accent)" />
+        </marker>
+        <marker id="arrow-fit-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 1 L10 5 L0 9 Z" fill="var(--color-line)" />
+        </marker>
+      </defs>
+      <circle cx={rear[0]} cy={rear[1]} r="50" class="fill-surface" stroke="currentColor" stroke-width="1.5" />
+      <circle cx={rear[0]} cy={rear[1]} r="43" fill="none" stroke="currentColor" stroke-width="1" />
+      <circle cx={front[0]} cy={front[1]} r="50" class="fill-surface" stroke="currentColor" stroke-width="1.5" />
+      <circle cx={front[0]} cy={front[1]} r="43" fill="none" stroke="currentColor" stroke-width="1" />
+      <path d={`M${rear.join(' ')} L${bb.join(' ')} L${seatTop.join(' ')} Z M${seatTop.join(' ')} L${head.join(' ')} L${headLow.join(' ')} L${bb.join(' ')} M${headLow.join(' ')} L${front.join(' ')}`} fill="none" stroke="currentColor" stroke-width="2.25" />
+      <path d={`M${seatTop[0] - 3} ${seatTop[1]} L${seatTop[0] - 6} 58 M104 56 C 112 52, 132 52, 142 56`} fill="none" stroke="currentColor" stroke-width="2.25" />
+      <path d={`M${head.join(' ')} L226 70 L244 70 C 254 72, 254 84, 246 86`} fill="none" stroke="currentColor" stroke-width="2" />
+      <circle cx={bb[0]} cy={bb[1]} r="7" class="fill-surface" stroke="currentColor" stroke-width="1.5" />
+      <!-- saddle height: the one orange dimension -->
+      <path d="M96 176 L76 62" fill="none" stroke="var(--color-accent)" stroke-width="1.75" marker-start="url(#arrow-fit)" marker-end="url(#arrow-fit)" />
+      <path d={`M${bb[0] - 6} ${bb[1] + 4} L94 177 M118 56 L72 63`} fill="none" class="stroke-line" stroke-width="1" stroke-dasharray="3 3" />
+      <!-- reach -->
+      <path d="M146 30 L222 30" fill="none" class="stroke-line" stroke-width="1.25" marker-start="url(#arrow-fit-grey)" marker-end="url(#arrow-fit-grey)" />
+      <path d={`M146 24 L146 ${bb[1] - 10} M222 24 L222 ${head[1] - 6}`} fill="none" class="stroke-line" stroke-width="1" stroke-dasharray="3 3" />
+      <!-- seat angle -->
+      <path d="M146 140 A 28 28 0 0 0 174 168" fill="none" class="stroke-line" stroke-width="1.25" />
+    </g>
+  )}
+
+  {motif === 'pickup' && (
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <g class="stroke-line" stroke-width="1">
+        {[56, 140, 232].map((x) => <line x1={x} y1="8" x2={x} y2="212" />)}
+        {[48, 150, 188].map((y) => <line x1="8" y1={y} x2="312" y2={y} />)}
+        <line x1="8" y1="212" x2="312" y2="16" />
+      </g>
+      <g stroke="currentColor">
+        <line x1="8" y1="100" x2="312" y2="100" stroke-width="1.25" />
+        <line x1="8" y1="108" x2="312" y2="108" stroke-width="1.25" />
+        {Array.from({ length: 26 }, (_, i) => <line x1={12 + i * 12} y1="97" x2={12 + i * 12} y2="111" stroke-width="1" />)}
+      </g>
+      <path d="M56 188 L56 150 L140 150 L140 48 L218 48" fill="none" class="hl" stroke-width="2.5" stroke-dasharray="7 5" />
+      <g transform="translate(56 188)">
+        <path d="M-14 6 L-14 -8 L0 -20 L14 -8 L14 6 Z" class="fill-surface" stroke="currentColor" stroke-width="1.75" />
+        <rect x="-4" y="-4" width="8" height="10" fill="none" stroke="currentColor" stroke-width="1.25" />
+      </g>
+      <path d={sprocketPath(232, 48, 12, 17, 14)} class="fill-surface" stroke="currentColor" stroke-width="1.5" />
+      <circle cx="232" cy="48" r="5" fill="none" stroke="currentColor" stroke-width="1.25" />
+      <g transform="translate(290 176)">
+        <circle r="16" class="fill-surface" stroke="currentColor" stroke-width="1" />
+        <path d="M0 -12 L4 2 L0 0 L-4 2 Z" fill="currentColor" />
+        <line x1="0" y1="0" x2="0" y2="12" stroke="currentColor" stroke-width="1" />
+      </g>
+    </g>
+  )}
+</svg>
+
+<style>
+  .hl { stroke: var(--color-accent); }
+</style>

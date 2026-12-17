@@ -1,0 +1,25 @@
+---
+// Shows real reviews only. Renders nothing when there are none.
+import { reviews } from '../data/content';
+import Icon from './Icon.astro';
+---
+{reviews.length > 0 && (
+  <section class="section" aria-labelledby="reviews-title">
+    <div class="container-page">
+      <h2 id="reviews-title" class="mb-10 text-3xl font-bold">Das sagen unsere Kunden</h2>
+      <ul class="grid gap-6 md:grid-cols-3">
+        {reviews.map((r) => (
+          <li>
+            <figure class="sheet h-full p-6">
+              <div class="mb-3 flex gap-0.5 text-fg" role="img" aria-label={`${r.rating} von 5 Sternen`}>
+                {Array.from({ length: r.rating }, () => <Icon name="star" size={18} class="fill-current" />)}
+              </div>
+              <blockquote><p>«{r.text}»</p></blockquote>
+              <figcaption class="mt-4 text-sm text-muted">{r.author}, {r.source}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

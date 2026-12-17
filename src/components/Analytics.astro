@@ -1,0 +1,15 @@
+---
+// Privacy-friendly analytics by default (Plausible/Umami: no cookies, no banner).
+// GA4 only loads after the visitor accepts in the cookie banner.
+import { site } from '../data/site';
+import CookieBanner from './CookieBanner.astro';
+
+const { provider, id } = site.analytics;
+---
+{provider === 'plausible' && id && (
+  <script is:inline defer data-domain={id} src="https://plausible.io/js/script.js"></script>
+)}
+{provider === 'umami' && id && (
+  <script is:inline defer data-website-id={id} src="https://cloud.umami.is/script.js"></script>
+)}
+{provider === 'ga4' && id && <CookieBanner gaId={id} />}

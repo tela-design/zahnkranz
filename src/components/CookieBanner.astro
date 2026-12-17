@@ -1,0 +1,54 @@
+---
+// Only rendered when GA4 is used. Accept and decline are equally prominent
+// (required by Swiss/EU practice). Nothing loads before a choice.
+interface Props { gaId: string }
+const { gaId } = Astro.props;
+---
+<div
+  data-consent data-ga-id={gaId} hidden role="dialog" aria-labelledby="consent-title"
+  class="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-lg rounded-md border border-border bg-bg p-5 shadow-lg lg:bottom-6"
+>
+  <h2 id="consent-title" class="font-semibold">Cookies für Statistik?</h2>
+  <p class="mt-2 text-sm text-muted">
+    Mit Ihrer Zustimmung messen wir anonymisiert, wie die Website genutzt wird (Google Analytics).
+    Mehr in der <a href="/datenschutz" class="underline">Datenschutzerklärung</a>.
+  </p>
+  <div class="mt-4 grid grid-cols-2 gap-2">
+    <button type="button" class="btn btn-secondary" data-consent-choice="denied">Ablehnen</button>
+    <button type="button" class="btn btn-secondary" data-consent-choice="granted">Akzeptieren</button>
+  </div>
+</div>
+
+<script>
+  const KEY = 'consent-analytics';
+  const banner = document.querySelector<HTMLElement>('[data-consent]')!;
+
+  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const write = (v: string) => { try { localStorage.setItem(KEY, v); } catch {} };
+
+  function loadGa(id: string) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    document.head.append(s);
+    const w = window as any;
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function () { w.dataLayer.push(arguments); };
+    w.gtag('js', new Date());
+    w.gtag('config', id, { anonymize_ip: true });
+  }
+
+  const choice = read();
+  if (choice === 'granted') loadGa(banner.dataset.gaId!);
+  if (!choice) banner.hidden = false;
+
+  banner.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.consentChoice!;
+      write(v);
+      banner.hidden = true;
+      if (v === 'granted') loadGa(banner.dataset.gaId!);
+    }),
+  );
+  document.querySelector('[data-consent-open]')?.addEventListener('click', () => (banner.hidden = false));
+</script>

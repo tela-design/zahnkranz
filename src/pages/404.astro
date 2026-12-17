@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/art/Logo.astro';
+import { site } from '../data/site';
+---
+<Base title="Seite nicht gefunden" description="Diese Seite gibt es nicht (mehr)." noindex>
+  <section class="section container-page grid items-center gap-10 md:grid-cols-[auto_1fr]">
+    <Logo size={180} missingTooth class="text-fg" />
+    <div>
+      <h1 class="text-[clamp(2rem,1.1rem+3.6vw,3.5rem)]">Hier fehlt ein Zahn.</h1>
+      <p class="mt-4 max-w-[36rem] text-lg text-muted">Diese Seite gibt es nicht (mehr). Die Kette springt hoffentlich trotzdem nicht. Hier geht es weiter:</p>
+      <ul class="mt-8 flex flex-wrap gap-3">
+        <li><a href="/" class="btn btn-primary">Startseite</a></li>
+        {site.nav.map((n) => <li><a href={n.href} class="btn btn-secondary">{n.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

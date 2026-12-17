@@ -1,0 +1,23 @@
+---
+// No photos yet: initials in a sprocket ring, in the drawing style.
+import { team } from '../data/content';
+import { sprocketPath } from '../lib/geometry';
+
+const ring = sprocketPath(40, 40, 18, 38, 33);
+---
+<ul class="grid gap-6 sm:grid-cols-3">
+  {team.map((m) => (
+    <li class="sheet p-5">
+      <div class="relative h-20 w-20">
+        <svg viewBox="0 0 80 80" class="absolute inset-0 h-full w-full text-fg" aria-hidden="true">
+          <path d={ring} class="fill-surface" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          <circle cx="40" cy="40" r="26" fill="none" class="stroke-line" stroke-width="1" />
+        </svg>
+        <span class="absolute inset-0 grid place-items-center text-xl font-extrabold [font-stretch:115%]" aria-hidden="true">{m.initials}</span>
+      </div>
+      <h3 class="mt-4 text-lg">{m.name}</h3>
+      <p class="label text-muted">{m.role}</p>
+      <p class="mt-2 text-muted">{m.bio}</p>
+    </li>
+  ))}
+</ul>

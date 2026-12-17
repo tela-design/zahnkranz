@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import ServiceArt from '../../components/art/ServiceArt.astro';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('caseStudies');
+  return cases.map((c) => ({ params: { id: c.id }, props: { c, others: cases.filter((o) => o.id !== c.id) } }));
+}
+const { c, others } = Astro.props;
+const { Content } = await render(c);
+---
+<Base
+  title={`${c.data.title} | Zahnkranz`}
+  description={c.data.metaDescription}
+  breadcrumbs={[{ label: 'Projekte', href: '/referenzen' }, { label: c.data.title, href: `/referenzen/${c.id}` }]}
+>
+  <article class="container-page grid gap-10 pb-16 pt-8 lg:grid-cols-[2fr_1fr]">
+    <div>
+      <p class="label text-muted">{c.data.client}</p>
+      <h1 class="mt-2 text-[clamp(2rem,1.1rem+3.6vw,3.5rem)]">{c.data.title}</h1>
+      <p class="mt-6 text-xl text-muted">{c.data.summary}</p>
+      <div class="prose-page mt-10 text-lg"><Content /></div>
+    </div>
+    <aside class="lg:pt-20">
+      {c.data.motif && <div class="sheet mb-6 p-4"><ServiceArt motif={c.data.motif} /></div>}
+      {c.data.result && (
+        <div class="sheet p-6">
+          <p class="label text-muted">Ergebnis</p>
+          <p class="mt-2 text-2xl font-extrabold [font-stretch:110%]">{c.data.result}</p>
+        </div>
+      )}
+      <nav aria-label="Weitere Projekte" class="mt-8">
+        <h2 class="mb-3 text-lg">Weitere Projekte</h2>
+        <ul class="space-y-3">
+          {others.map((o) => <li><a href={`/referenzen/${o.id}`} class="link">{o.data.title}</a></li>)}
+        </ul>
+      </nav>
+    </aside>
+  </article>
+  <CtaBanner title="Ein ähnliches Projekt geplant?" />
+</Base>

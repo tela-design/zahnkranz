@@ -1,0 +1,136 @@
+/*
+  Motion. Two parts:
+  1. Interaction feel (always on): feedback that answers what the visitor did.
+  2. Optional effects (switched on in site.ts → motion): brand flourishes.
+  Everything that moves is skipped for prefers-reduced-motion; state changes stay visible.
+  Animate transform/translate/scale/opacity. Exceptions are marked and justified.
+*/
+
+/* ───────────── 1. Interaction feel ───────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* FAQ: smooth open/close to height:auto (Chrome 131+, Safari 18.4+; others open instantly).
+     Exception to "transform only": animating height is the only way to reveal text in flow,
+     and the element is small. */
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height var(--duration-base) var(--ease-out), content-visibility var(--duration-base) allow-discrete;
+  }
+  details[open]::details-content { height: auto; }
+  details:not([open])::details-content { transition-duration: var(--duration-fast); } /* exits are faster */
+  details .faq-icon { transition: rotate var(--duration-base) var(--ease-out); }
+
+  /* Mobile menu: slides down from the header (where it came from), leaves faster */
+  .mobile-menu { transition: grid-template-rows var(--duration-base) var(--ease-out); }
+  .mobile-menu:not([data-open]) { transition-duration: var(--duration-fast); }
+  .mobile-menu li {
+    transition: opacity var(--duration-base) var(--ease-out), translate var(--duration-base) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 30ms);
+  }
+  .mobile-menu:not([data-open]) li { opacity: 0; translate: 0 -0.5rem; transition-delay: 0ms; }
+
+  /* Toasts: rise from the bottom edge, scale from 0.97 (never from 0), exit the way they came */
+  .toast {
+    transition: opacity var(--duration-base) var(--ease-out), translate var(--duration-base) var(--ease-out),
+      scale var(--duration-base) var(--ease-out);
+    @starting-style { opacity: 0; translate: 0 1rem; scale: 0.97; }
+  }
+  .toast.is-leaving { opacity: 0; translate: 0 0.75rem; scale: 0.97; transition-duration: var(--duration-fast); }
+  .toast.is-dragging { transition: none; } /* follows the finger 1:1 */
+  .toast.is-settling { transition: translate var(--duration-spring) var(--ease-spring); } /* springs back */
+
+  /* Cookie banner: same entrance as toasts */
+  [data-consent] {
+    transition: opacity var(--duration-base) var(--ease-out), translate var(--duration-base) var(--ease-out),
+      scale var(--duration-base) var(--ease-out);
+    @starting-style { opacity: 0; translate: 0 1rem; scale: 0.97; }
+  }
+
+  /* Invalid field on submit: short horizontal shake. The error text still explains why. */
+  .shake { animation: shake 360ms var(--ease-out); }
+}
+
+.mobile-menu { display: grid; grid-template-rows: 0fr; }
+@media (min-width: 64rem) { .mobile-menu { display: none; } }
+.mobile-menu[data-open] { grid-template-rows: 1fr; }
+.mobile-menu > * { min-height: 0; overflow: hidden; }
+
+@keyframes shake {
+  20%, 60% { translate: -6px 0; }
+  40%, 80% { translate: 6px 0; }
+}
+
+/* ───────────── 2. Optional effects ───────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Longhands on purpose: the minifier would fold a shorthand + timeline
+     into one `animation` value that browsers reject. */
+  @supports (animation-timeline: view()) {
+    /* Reveal on scroll: add data-reveal to a section or element */
+    html[data-motion~="reveal"] [data-reveal] {
+      animation-name: reveal;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    /* Parallax: add data-parallax to an image wrapper with overflow hidden */
+    html[data-motion~="parallax"] [data-parallax] > * {
+      scale: 1.15;
+      animation-name: parallax;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+  }
+
+  /* Custom cursor (see scripts/cursor.ts). Grows with scale, not width/height. */
+  html[data-motion~="cursor"] .cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 2rem;
+    height: 2rem;
+    margin: -1rem 0 0 -1rem;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    pointer-events: none;
+    transition: scale var(--duration-base) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+  }
+  html[data-motion~="cursor"] .cursor-dot.is-active { scale: 1.75; }
+
+  /* Intro screen: fades out by itself, never blocks for long */
+  html[data-motion~="intro"] .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    background: var(--color-bg);
+    animation: intro-out 400ms 500ms var(--ease-out) forwards;
+    pointer-events: none;
+  }
+}
+
+.intro { display: none; }
+.cursor-dot { display: none; }
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-motion~="cursor"] .cursor-dot { display: block; opacity: 0; }
+  html[data-motion~="cursor"] .cursor-dot.is-visible { opacity: 1; }
+}
+
+@keyframes reveal {
+  from { opacity: 0; translate: 0 2rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes parallax {
+  from { translate: 0 -6%; }
+  to { translate: 0 6%; }
+}
+@keyframes intro-out {
+  to { opacity: 0; visibility: hidden; }
+}

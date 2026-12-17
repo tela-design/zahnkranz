@@ -1,0 +1,54 @@
+---
+// Footer laid out like the title block (Schriftfeld) of a technical drawing.
+import { site } from '../data/site';
+import { services } from '../data/content';
+import Logo from './art/Logo.astro';
+
+const legal = [
+  { label: 'Impressum', href: '/impressum' },
+  { label: 'Datenschutz', href: '/datenschutz' },
+  { label: 'AGB', href: '/agb' },
+];
+const range = (days: string[]) => (days.length > 2 ? `${days[0]}–${days.at(-1)}` : days.join(', '));
+---
+<footer class="mt-auto bg-fg text-surface">
+  <div class="container-page py-12">
+    <div class="grid border border-surface/30 sm:grid-cols-2 lg:grid-cols-4 [&>*]:border-surface/30 [&>*]:p-5 [&>*]:border-b sm:[&>*:nth-child(odd)]:border-r lg:[&>*]:border-b-0 lg:[&>*:not(:last-child)]:border-r">
+      <div>
+        <p class="label text-surface/70">Firma</p>
+        <a href="/" class="mt-2 flex items-center gap-2 text-lg font-extrabold [font-stretch:115%]">
+          <Logo size={26} class="text-surface" /> {site.name}
+        </a>
+        <p class="mt-2 text-surface/80">{site.legalName}</p>
+      </div>
+      <address class="not-italic">
+        <p class="label text-surface/70">Werkstatt</p>
+        <a href={site.googleMapsUrl} rel="noopener" class="mt-2 block underline-offset-4 hover:underline">{site.address.street}<br />{site.address.zip} {site.address.city}</a>
+        <a href={`tel:${site.phoneHref}`} class="mt-2 block font-semibold underline-offset-4 hover:underline">{site.phone}</a>
+        <a href={`mailto:${site.email}`} class="block break-all underline-offset-4 hover:underline">{site.email}</a>
+      </address>
+      <div>
+        <p class="label text-surface/70">Öffnungszeiten</p>
+        <ul class="mt-2 space-y-1">
+          {site.hours.map((h) => <li class="flex justify-between gap-4"><span>{range(h.days)}</span><span class="[font-variant-numeric:tabular-nums]">{h.opens}–{h.closes}</span></li>)}
+          <li class="flex justify-between gap-4 text-surface/70"><span>So</span><span>geschlossen</span></li>
+        </ul>
+      </div>
+      <nav aria-label="Leistungen">
+        <p class="label text-surface/70">Leistungen</p>
+        <ul class="mt-2 space-y-1">
+          {services.map((s) => <li><a href={`/leistungen/${s.slug}`} class="underline-offset-4 hover:underline">{s.title}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-6 flex flex-col gap-3 text-sm text-surface/70 sm:flex-row sm:justify-between">
+      <p>© {new Date().getFullYear()} {site.legalName}. Blatt 1 von 1.</p>
+      <nav aria-label="Rechtliches">
+        <ul class="flex flex-wrap gap-4">
+          {legal.map((l) => <li><a href={l.href} class="hover:text-surface">{l.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>

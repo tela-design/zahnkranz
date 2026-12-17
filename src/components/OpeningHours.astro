@@ -1,0 +1,14 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+
+const range = (days: string[]) => (days.length > 2 ? `${days[0]}–${days.at(-1)}` : days.join(', '));
+---
+<ul class="space-y-2">
+  {site.hours.map((h) => (
+    <li class="flex items-center gap-2">
+      <Icon name="clock" class="shrink-0" />
+      <span>{range(h.days)} <time>{h.opens}</time>–<time>{h.closes}</time></span>
+    </li>
+  ))}
+</ul>

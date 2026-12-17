@@ -1,0 +1,38 @@
+---
+// Template for Swiss revDSG (+ EU GDPR where EU visitors are targeted).
+// Sections adapt to site.ts (analytics, form). Not legal advice: have it reviewed.
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+
+const { provider } = site.analytics;
+const formHost = new URL(site.form.endpoint).hostname;
+---
+<Base title="Datenschutzerklärung" description={`Datenschutzerklärung der ${site.legalName}: welche Daten wir beim Besuch der Website und bei Anfragen bearbeiten und welche Rechte Sie haben.`} breadcrumbs={[{ label: 'Datenschutz', href: '/datenschutz' }]}>
+  <section class="section container-page prose-page">
+    <h1 class="mb-8 text-[clamp(1.75rem,1.1rem+3vw,3rem)]">Datenschutz&shy;erklärung</h1>
+    <p>Diese Erklärung informiert darüber, welche Personendaten wir beim Besuch dieser Website bearbeiten. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG) und, soweit anwendbar, nach der EU-Datenschutz-Grundverordnung (DSGVO).</p>
+
+    <h2>Verantwortliche Stelle</h2>
+    <p>{site.legalName}, {site.address.street}, {site.address.zip} {site.address.city}<br />E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+
+    <h2>Hosting und Server-Logfiles</h2>
+    <p>Die Website wird bei Netlify, Inc. (USA) gehostet. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) kurzzeitig gespeichert, um die Website sicher und stabil zu betreiben.</p>
+
+    <h2>Kontaktformular und E-Mail</h2>
+    <p>Wenn Sie uns kontaktieren, bearbeiten wir Ihre Angaben (Name, E-Mail, Telefon, Nachricht), um Ihre Anfrage zu beantworten. Das Formular wird über den Dienst {formHost} übermittelt; dabei können Daten in die USA übertragen werden. Wir löschen Anfragen, sobald sie erledigt sind und keine Aufbewahrungspflicht besteht.</p>
+
+    {provider === 'plausible' && (<><h2>Statistik (Plausible Analytics)</h2><p>Wir messen die Nutzung mit Plausible Analytics (EU). Es werden keine Cookies gesetzt und keine Personen identifiziert; alle Daten sind aggregiert.</p></>)}
+    {provider === 'umami' && (<><h2>Statistik (Umami)</h2><p>Wir messen die Nutzung mit Umami. Es werden keine Cookies gesetzt und keine Personen identifiziert; alle Daten sind aggregiert.</p></>)}
+    {provider === 'ga4' && (<><h2>Statistik (Google Analytics)</h2><p>Nur mit Ihrer Einwilligung nutzen wir Google Analytics 4 der Google Ireland Ltd. Dabei werden Cookies gesetzt und pseudonymisierte Nutzungsdaten, unter Umständen auch in die USA, übertragen. Sie können Ihre Einwilligung jederzeit über «Cookie-Einstellungen» im Fussbereich widerrufen.</p></>)}
+
+    <h2>Google Maps</h2>
+    <p>Die Karte auf der Kontaktseite wird erst geladen, wenn Sie auf «Karte laden» klicken. Erst dann werden Daten (u. a. Ihre IP-Adresse) an Google übertragen.</p>
+
+    <h2>Ihre Rechte</h2>
+    <p>Sie haben das Recht auf Auskunft, Berichtigung und Löschung Ihrer Daten sowie, soweit anwendbar, auf Einschränkung der Bearbeitung, Datenübertragbarkeit und Widerspruch. Wenden Sie sich dazu an die oben genannte Adresse. Sie können sich zudem beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) beschweren.</p>
+
+    <h2>Änderungen</h2>
+    <p>Wir können diese Erklärung jederzeit anpassen. Es gilt die aktuelle Fassung auf dieser Website.</p>
+    <p>Stand: November 2026</p>
+  </section>
+</Base>

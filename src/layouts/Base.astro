@@ -1,0 +1,63 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+import { localBusiness, website, breadcrumbs as crumbSchema, type Crumb } from '../lib/schema';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import StickyCta from '../components/StickyCta.astro';
+import Toast from '../components/Toast.astro';
+import Analytics from '../components/Analytics.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  schema?: object[];
+  breadcrumbs?: Crumb[]; // omit on the home page
+}
+const { title, description, image, noindex, schema = [], breadcrumbs } = Astro.props;
+
+const crumbs = breadcrumbs ? [{ label: 'Startseite', href: '/' }, ...breadcrumbs] : undefined;
+const allSchema = [localBusiness(), website(), ...(crumbs ? [crumbSchema(crumbs)] : []), ...schema];
+const motion = Object.entries(site.motion).filter(([, on]) => on).map(([k]) => k).join(' ');
+---
+<!doctype html>
+<html lang={site.lang} data-motion={motion || undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {site.motion.pageTransitions && <link rel="stylesheet" href="/transitions.css" />}
+    {site.motion.pageTransitions && <script is:inline src="/transitions.js"></script>}
+    <Seo title={title} description={description} image={image} noindex={noindex} schema={allSchema} />
+    <Analytics />
+  </head>
+  <body class="flex min-h-dvh flex-col pb-16 lg:pb-0">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-bg focus:px-4 focus:py-2">
+      Zum Inhalt springen
+    </a>
+    {site.motion.intro && <div class="intro" aria-hidden="true"><span class="text-2xl font-bold">{site.name}</span></div>}
+    {site.demo && (
+      <p class="bg-fg px-4 py-1.5 text-center text-sm text-surface">
+        Demo-Website: Zahnkranz ist ein fiktives Unternehmen. Namen, Preise und Bewertungen sind erfunden.
+      </p>
+    )}
+    <Header />
+    <main id="main" class="flex-1">
+      {crumbs && <Breadcrumbs items={crumbs} />}
+      <slot />
+    </main>
+    <Footer />
+    <StickyCta />
+    <Toast />
+    {site.motion.cursor && <div class="cursor-dot" aria-hidden="true"></div>}
+    {site.motion.cursor && <script>import '../scripts/cursor';</script>}
+  </body>
+</html>

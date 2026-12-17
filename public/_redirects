@@ -1,0 +1,3 @@
+# 301 redirects from the client's old site (Netlify / Cloudflare Pages).
+# Keeps existing Google rankings. One line per old URL:
+# /alte-seite.html   /neue-seite   301

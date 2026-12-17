@@ -1,0 +1,183 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroDrawing from '../components/art/HeroDrawing.astro';
+import ServiceArt from '../components/art/ServiceArt.astro';
+import Reviews from '../components/Reviews.astro';
+import Faq from '../components/Faq.astro';
+import Team from '../components/Team.astro';
+import ContactForm from '../components/ContactForm.astro';
+import OpeningHours from '../components/OpeningHours.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { services, faqs } from '../data/content';
+import { faqPage } from '../lib/schema';
+
+const parts = [
+  { n: 1, label: 'Service & Reparatur', price: 'ab CHF 89', href: '/leistungen/velo-service-winterthur' },
+  { n: 2, label: 'Platten flicken, inkl. Schlauch', price: 'ab CHF 25', href: '/leistungen/velo-service-winterthur' },
+  { n: 3, label: 'E-Bike-Service mit Diagnose', price: 'ab CHF 139', href: '/leistungen/e-bike-service-winterthur' },
+  { n: 4, label: 'Abholen und zurückbringen', price: 'CHF 25', href: '/leistungen/abholservice-winterthur' },
+];
+
+const priceList = [
+  { label: 'Basic-Service', price: 'CHF 89' },
+  { label: 'Full-Service', price: 'CHF 169' },
+  { label: 'E-Bike-Service', price: 'ab CHF 139' },
+  { label: 'Platten flicken, inkl. Schlauch', price: 'ab CHF 25' },
+  { label: 'Bikefitting, 90 Minuten', price: 'CHF 220' },
+  { label: 'Abholen und zurückbringen, Stadt Winterthur', price: 'CHF 25' },
+];
+
+const steps = [
+  { t: 'Anfragen', d: 'Online oder per Telefon. Sagen Sie uns, was kaputt ist.' },
+  { t: 'Bringen oder abholen lassen', d: 'Vor 10 Uhr gebracht, kleine Reparaturen sind am Abend fertig. Oder wir holen es ab.' },
+  { t: 'Preis vorher', d: 'Braucht es mehr als vereinbart, bekommen Sie eine SMS mit Preis. Ohne Ihr Okay machen wir nichts.' },
+  { t: 'Wieder fahren', d: 'Sie holen das Velo ab, oder wir bringen es zurück. Bezahlen mit TWINT, Karte oder Rechnung.' },
+];
+---
+<Base
+  title="Velowerkstatt Winterthur: Service & Reparatur | Zahnkranz"
+  description="Ihre Velowerkstatt in Winterthur: Service, Reparatur und E-Bike-Check mit Festpreis. Wir holen Ihr Velo ab. Jetzt Termin online anfragen."
+  schema={[faqPage(faqs)]}
+>
+  <!-- Hero: promise + the exploded drawing that is also the price list -->
+  <section class="hero container-page grid items-start gap-10 pb-16 pt-10 md:pt-16 xl:grid-cols-[1fr_1.1fr] xl:gap-14">
+    <div class="xl:pt-6">
+      <h1 class="text-[clamp(2rem,1.2rem+4.2vw,3.5rem)]">Velowerkstatt Winterthur. Schnell repariert, Preis vorher bekannt.</h1>
+      <p class="mt-6 max-w-[34rem] text-lg text-muted">
+        Service, Reparatur und E-Bike-Check zu festen Preisen. Kleine Reparaturen sind oft am selben Tag fertig. Und wenn Sie keine Zeit haben, holen wir Ihr Velo ab.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#termin" class="btn btn-primary">{site.cta.label}</a>
+        <a href={`tel:${site.phoneHref}`} class="btn btn-secondary"><Icon name="phone" size={18} />{site.phone}</a>
+      </div>
+      <p class="mt-6 flex items-start gap-2 text-muted">
+        <Icon name="clock" class="mt-1 shrink-0" />
+        <span><strong class="text-fg">Express:</strong> vor 10:00 Uhr gebracht, kleine Reparaturen am Abend zurück.</span>
+      </p>
+    </div>
+
+    <figure class="sheet p-4 sm:p-6">
+      <figcaption class="label flex justify-between gap-4 border-b border-border pb-3 text-muted">
+        <span>Blatt 01: Hinterbau, Explosionszeichnung</span>
+        <span class="hidden sm:inline">Massstab 1:4</span>
+      </figcaption>
+      <div class="py-4"><HeroDrawing /></div>
+      <ol class="hero-parts border-t border-border" aria-label="Leistungen und Preise">
+        {parts.map((p) => (
+          <li data-row={p.n} class="border-b border-border last:border-b-0">
+            <a href={p.href} class="flex items-center gap-3 px-1 py-3">
+              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-circle border border-fg text-sm font-bold [font-stretch:75%]" aria-hidden="true">{p.n}</span>
+              <span class="flex-1 font-medium">{p.label}</span>
+              <span class="price">{p.price}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  </section>
+
+  <!-- Price list -->
+  <section class="container-page pb-16" aria-labelledby="preise-title">
+    <div class="sheet p-6 md:p-10">
+      <div class="grid gap-8 md:grid-cols-[1fr_2fr]">
+        <div>
+          <h2 id="preise-title" class="text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)]">Preise, bevor wir anfangen.</h2>
+          <p class="mt-4 text-muted">Ausgangspreise inkl. MwSt. Ersatzteile verrechnen wir separat, und nur nach Ihrer Freigabe.</p>
+        </div>
+        <ul class="space-y-4">
+          {priceList.map((p) => (
+            <li class="leader-row">
+              <span>{p.label}</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="price">{p.price}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services: one drawing sheet each -->
+  <section class="container-page pb-16" aria-labelledby="leistungen-title">
+    <h2 id="leistungen-title" class="mb-8 text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)]">Was wir für Ihr Velo tun</h2>
+    <ul class="grid gap-6 md:grid-cols-2">
+      {services.map((s) => (
+        <li data-reveal>
+          <a href={`/leistungen/${s.slug}`} class="sheet pressable group flex h-full flex-col p-6 hover:border-fg">
+            <ServiceArt motif={s.motif} class="mb-6" />
+            <h3 class="text-xl">{s.title}</h3>
+            <p class="mt-2 flex-1 text-muted">{s.summary}</p>
+            <p class="mt-5 flex items-center justify-between gap-4 border-t border-border pt-4">
+              <span class="price">{s.prices[0].price}</span>
+              <span class="link">Mehr erfahren<span class="sr-only"> zu {s.title}</span></span>
+            </p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Process: a real sequence, so numbered -->
+  <section class="border-y border-border bg-surface py-16" aria-labelledby="ablauf-title">
+    <div class="container-page">
+      <h2 id="ablauf-title" class="text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)]">So läuft's</h2>
+      <ol class="relative mt-10 grid gap-8 md:grid-cols-4 md:gap-6">
+        <span class="absolute left-[0.95rem] top-2 bottom-2 border-l-2 border-dashed border-border md:left-4 md:right-4 md:top-[0.95rem] md:bottom-auto md:border-l-0 md:border-t-2" aria-hidden="true"></span>
+        {steps.map((s, i) => (
+          <li class="relative grid grid-cols-[2rem_1fr] gap-4 md:block" data-reveal>
+            <span class="relative z-10 grid h-8 w-8 place-items-center rounded-circle border-2 border-fg bg-surface font-bold [font-stretch:75%]" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3 class="text-lg md:mt-4">{s.t}</h3>
+              <p class="mt-1 text-muted">{s.d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Workshop and team -->
+  <section class="section container-page" aria-labelledby="team-title">
+    <div class="grid gap-10 xl:grid-cols-[1fr_2fr]">
+      <div class="max-w-xl">
+        <h2 id="team-title" class="text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)]">Drei Mechaniker, eine Werkstatt.</h2>
+        <p class="mt-4 text-muted">Seit 2014 an der Werkstattgasse in Winterthur. Alle drei sind gelernte Velomechaniker mit EFZ, Jonas ist zertifiziert für Bosch und Shimano Steps. Wir reparieren alle Marken, auch Velos, die nicht bei uns gekauft wurden.</p>
+        <a href="/ueber-uns" class="link mt-6 inline-block">Mehr über die Werkstatt</a>
+      </div>
+      <Team />
+    </div>
+  </section>
+
+  <Reviews />
+  <Faq items={faqs} />
+
+  <!-- Job ticket -->
+  <section id="termin" class="section scroll-mt-20" aria-labelledby="termin-title">
+    <div class="container-page grid gap-10 lg:grid-cols-[3fr_2fr]">
+      <div class="sheet border-l-4 border-l-fg p-6 md:p-10">
+        <p class="label flex justify-between border-b border-border pb-3 text-muted">
+          <span>Auftragsschein</span><span>Nr. wird vergeben</span>
+        </p>
+        <h2 id="termin-title" class="mb-6 mt-6 text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)]">Termin anfragen</h2>
+        <ContactForm />
+      </div>
+      <div class="space-y-8 lg:pt-4">
+        <div>
+          <h3 class="text-lg">Lieber anrufen?</h3>
+          <a href={`tel:${site.phoneHref}`} class="mt-1 block text-2xl font-extrabold [font-stretch:110%] hover:text-accent">{site.phone}</a>
+          <p class="mt-1 text-muted">{site.responseTime}.</p>
+        </div>
+        <div>
+          <h3 class="mb-2 text-lg">Öffnungszeiten</h3>
+          <OpeningHours />
+        </div>
+        <div>
+          <h3 class="mb-2 text-lg">Werkstatt</h3>
+          <p>{site.address.street}, {site.address.zip} {site.address.city}</p>
+          <a href="/kontakt" class="link mt-2 inline-block">Anfahrt und Karte</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

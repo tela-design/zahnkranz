@@ -1,0 +1,81 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+import Logo from './art/Logo.astro';
+
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="sticky top-0 z-40 border-b border-border bg-bg">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2.5" aria-label={`${site.name} Velowerkstatt, zur Startseite`}>
+      <Logo size={30} class="text-fg" />
+      <span class="text-xl font-extrabold [font-stretch:115%]">{site.name}</span>
+    </a>
+
+    <nav aria-label="Hauptnavigation" class="hidden lg:block">
+      <ul class="flex items-center gap-6 whitespace-nowrap">
+        {site.nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class="py-2 hover:text-accent aria-[current=page]:text-accent aria-[current=page]:font-semibold"
+            >{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="hidden items-center gap-4 whitespace-nowrap lg:flex">
+      <a href={`tel:${site.phoneHref}`} class="flex items-center gap-2 hover:text-accent">
+        <Icon name="phone" size={18} />{site.phone}
+      </a>
+      <a href={site.cta.href} class="btn btn-primary">{site.cta.label}</a>
+    </div>
+
+    <div class="-mr-2.5 flex items-center lg:hidden">
+      <a href={`tel:${site.phoneHref}`} class="p-2.5" aria-label={`Anrufen: ${site.phone}`}><Icon name="phone" size={22} /></a>
+      <button
+        type="button" class="p-2.5" data-menu-toggle
+        aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen"
+      >
+        <Icon name="menu" size={24} />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu lg:hidden" data-menu inert>
+    <nav aria-label="Mobile Navigation">
+      <ul class="container-page flex flex-col border-t border-border py-2">
+        {site.nav.map((item, i) => (
+          <li data-i={i}>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}
+              class="block py-3 text-lg aria-[current=page]:font-semibold">{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  // Stagger index for the slide-in (CSSOM, so the CSP stays strict)
+  menu?.querySelectorAll<HTMLElement>('li').forEach((li) => li.style.setProperty('--i', li.dataset.i ?? '0'));
+
+  function setOpen(open: boolean) {
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'Menü schliessen' : 'Menü öffnen');
+    menu?.toggleAttribute('data-open', open);
+    menu?.toggleAttribute('inert', !open); // closed menu is not focusable or read out
+  }
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+</script>
